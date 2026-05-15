@@ -1,0 +1,9 @@
+{
+    "recommendations": [
+        "mhutchie.git-graph",
+        "ms-python.black-formatter",
+        "ms-python.isort",
+        "ms-python.python",
+        "yzhang.markdown-all-in-one",
+    ]
+}
