@@ -9,13 +9,21 @@ help:
 	@echo "Available commands:"
 	@echo "  make install   - Create virtualenv and install dependencies"
 	@echo "  make run       - Run the downloader"
+	@echo "  make lint      - Run ruff linter"
+	@echo "  make format    - Run ruff formatter"
 	@echo "  make clean     - Remove cache and virtualenv"
 
 install:
-	$(UV) sync
+	@$(UV) sync --extra dev
 
 run:
 	@$(UV) run $(SCRIPT)
+
+lint:
+	@$(UV) run ruff check src/
+
+format:
+	@$(UV) run ruff format src/
 
 clean:
 	rm -rf $(VENV)
