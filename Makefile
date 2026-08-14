@@ -15,7 +15,7 @@ install:
 	$(UV) sync
 
 run:
-	$(UV) run $(SCRIPT)
+	@$(UV) run $(SCRIPT)
 
 clean:
 	rm -rf $(VENV)

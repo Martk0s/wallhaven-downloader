@@ -8,6 +8,8 @@ import aiofiles
 import aiohttp
 from dotenv import load_dotenv
 
+from colors import CYAN, GREEN, RED, YELLOW, colorize
+
 load_dotenv()
 
 USERNAME = os.getenv("WALLHAVEN_USERNAME")
@@ -59,7 +61,7 @@ async def request_json(session: aiohttp.ClientSession, url: str):
 
                     wait_time = int(retry_after) if retry_after else 10
 
-                    print(f"[429] Rate limited. Waiting {wait_time}s...")
+                    print(f"{colorize('[429]', YELLOW)} Rate limited. Waiting {wait_time}s...")
                     await asyncio.sleep(wait_time)
                     continue
 
@@ -67,7 +69,7 @@ async def request_json(session: aiohttp.ClientSession, url: str):
                 return await response.json()
 
         except aiohttp.ClientError as e:
-            print(f"[ERROR] {url} -> {e}")
+            print(f"{colorize('[ERROR]', RED)} {url} -> {e}")
             await asyncio.sleep(5)
 
 
@@ -77,7 +79,7 @@ async def download_file(
     output_path: Path,
 ):
     if output_path.exists():
-        print(f"[SKIP] {output_path.name}")
+        print(f"{colorize('[SKIP]', CYAN)} {output_path.name}")
         return
 
     while True:
@@ -89,7 +91,7 @@ async def download_file(
                     retry_after = response.headers.get("Retry-After")
                     wait_time = int(retry_after) if retry_after else 10
 
-                    print(f"[429] Download rate limited. Waiting {wait_time}s...")
+                    print(f"{colorize('[429]', YELLOW)} Download rate limited. Waiting {wait_time}s...")
                     await asyncio.sleep(wait_time)
                     continue
 
@@ -99,11 +101,11 @@ async def download_file(
                     async for chunk in response.content.iter_chunked(1024 * 256):
                         await f.write(chunk)
 
-                print(f"[DONE] {output_path.name}")
+                print(f"{colorize('[DONE]', GREEN)} {output_path.name}")
                 return
 
         except aiohttp.ClientError as e:
-            print(f"[ERROR] Download failed {url} -> {e}")
+            print(f"{colorize('[ERROR]', RED)} Download failed {url} -> {e}")
             await asyncio.sleep(5)
 
 
@@ -141,7 +143,7 @@ async def fetch_collection_wallpapers(
         current_page = meta.get("current_page", 1)
         last_page = meta.get("last_page", 1)
 
-        print(f"[COLLECTION {collection_id}] " f"Page {current_page}/{last_page}")
+        print(f"{colorize(f'[COLLECTION {collection_id}]', CYAN)} Page {current_page}/{last_page}")
 
         if current_page >= last_page:
             break
